@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Ciber-Ciudadanos</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input.valid {
+            border-color: #4caf50;
+        }
+
+        input.invalid {
+            border-color: #f44336;
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .success-message {
+            color: #4caf50;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .captcha-container {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .captcha-text {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            text-align: center;
+            color: #333;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            user-select: none;
+            margin-bottom: 15px;
+            text-decoration: line-through;
+            text-decoration-color: rgba(0, 0, 0, 0.2);
+            text-decoration-thickness: 1px;
+        }
+
+        .captcha-refresh {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .captcha-refresh:hover {
+            background: #5568d3;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .password-requirements {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        .password-requirements li {
+            margin: 3px 0;
+        }
+
+        .password-requirements li.valid {
+            color: #4caf50;
+        }
+
+        .password-requirements li.invalid {
+            color: #f44336;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <h1>🌐 Ciber-Ciudadanos</h1>
+            <p class="subtitle">Registro de nueva cuenta</p>
+
+            <div v-if="alertMessage" :class="['alert', alertType === 'success' ? 'alert-success' : 'alert-error']">
+                {{ alertMessage }}
+            </div>
+
+            <form @submit.prevent="handleSubmit">
+                <!-- Username -->
+                <div class="form-group">
+                    <label for="username">Nombre de Usuario</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        v-model="formData.username"
+                        @input="validateUsername"
+                        :class="{'valid': usernameValid, 'invalid': usernameError}"
+                        required
+                        minlength="4"
+                        maxlength="20"
+                        placeholder="Ej: ciber_user123"
+                    >
+                    <span v-if="usernameError" class="error-message">{{ usernameError }}</span>
+                    <span v-else-if="usernameValid" class="success-message">✓ Nombre de usuario disponible</span>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Correo Electrónico</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        v-model="formData.email"
+                        @input="validateEmail"
+                        :class="{'valid': emailValid, 'invalid': emailError}"
+                        required
+                        placeholder="usuario@ejemplo.com"
+                    >
+                    <span v-if="emailError" class="error-message">{{ emailError }}</span>
+                    <span v-else-if="emailValid" class="success-message">✓ Email válido</span>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        v-model="formData.password"
+                        @input="validatePassword"
+                        :class="{'valid': passwordValid, 'invalid': passwordError}"
+                        required
+                        minlength="8"
+                        placeholder="Mínimo 8 caracteres"
+                    >
+                    <div class="password-requirements">
+                        <ul>
+                            <li :class="{'valid': passwordChecks.length, 'invalid': !passwordChecks.length}">
+                                {{ passwordChecks.length ? '✓' : '✗' }} Mínimo 8 caracteres
+                            </li>
+                            <li :class="{'valid': passwordChecks.uppercase, 'invalid': !passwordChecks.uppercase}">
+                                {{ passwordChecks.uppercase ? '✓' : '✗' }} Al menos una mayúscula
+                            </li>
+                            <li :class="{'valid': passwordChecks.number, 'invalid': !passwordChecks.number}">
+                                {{ passwordChecks.number ? '✓' : '✗' }} Al menos un número
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label for="confirmPassword">Confirmar Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="confirmPassword" 
+                        v-model="formData.confirmPassword"
+                        @input="validateConfirmPassword"
+                        :class="{'valid': confirmPasswordValid, 'invalid': confirmPasswordError}"
+                        required
+                        placeholder="Repite tu contraseña"
+                    >
+                    <span v-if="confirmPasswordError" class="error-message">{{ confirmPasswordError }}</span>
+                    <span v-else-if="confirmPasswordValid" class="success-message">✓ Las contraseñas coinciden</span>
+                </div>
+
+                <!-- CAPTCHA -->
+                <div class="captcha-container">
+                    <label>Verificación Humana</label>
+                    <div class="captcha-text">{{ captchaText }}</div>
+                    <button type="button" class="captcha-refresh" @click="generateCaptcha">
+                        🔄 Generar nuevo código
+                    </button>
+                    <div class="form-group" style="margin-top: 15px; margin-bottom: 0;">
+                        <input 
+                            type="text" 
+                            v-model="formData.captchaInput"
+                            @input="validateCaptcha"
+                            :class="{'valid': captchaValid, 'invalid': captchaError}"
+                            required
+                            placeholder="Escribe el código exactamente como aparece"
+                        >
+                        <span v-if="captchaError" class="error-message">{{ captchaError }}</span>
+                        <span v-else-if="captchaValid" class="success-message">✓ Código correcto</span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button 
+                    type="submit" 
+                    class="submit-btn"
+                    :disabled="!isFormValid"
+                >
+                    {{ isSubmitting ? 'Registrando...' : 'Registrar Cuenta' }}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    formData: {
+                        username: '',
+                        email: '',
+                        password: '',
+                        confirmPassword: '',
+                        captchaInput: ''
+                    },
+                    captchaText: '',
+                    captchaValue: '',
+                    usernameError: '',
+                    usernameValid: false,
+                    emailError: '',
+                    emailValid: false,
+                    passwordError: '',
+                    passwordValid: false,
+                    confirmPasswordError: '',
+                    confirmPasswordValid: false,
+                    captchaError: '',
+                    captchaValid: false,
+                    passwordChecks: {
+                        length: false,
+                        uppercase: false,
+                        number: false
+                    },
+                    isSubmitting: false,
+                    alertMessage: '',
+                    alertType: ''
+                };
+            },
+            computed: {
+                isFormValid() {
+                    return this.usernameValid && 
+                           this.emailValid && 
+                           this.passwordValid && 
+                           this.confirmPasswordValid && 
+                           this.captchaValid &&
+                           !this.isSubmitting;
+                }
+            },
+            mounted() {
+                this.generateCaptcha();
+            },
+            methods: {
+                generateCaptcha() {
+                    // Generar captcha alfanumérico de 6 caracteres
+                    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+                    let captcha = '';
+                    for (let i = 0; i < 6; i++) {
+                        captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+                    }
+                    this.captchaText = captcha;
+                    this.captchaValue = captcha;
+                    this.formData.captchaInput = '';
+                    this.captchaError = '';
+                    this.captchaValid = false;
+                },
+
+                validateUsername() {
+                    const username = this.formData.username.trim();
+                    
+                    if (username.length === 0) {
+                        this.usernameError = '';
+                        this.usernameValid = false;
+                        return;
+                    }
+
+                    if (username.length < 4) {
+                        this.usernameError = 'El nombre de usuario debe tener al menos 4 caracteres';
+                        this.usernameValid = false;
+                        return;
+                    }
+
+                    if (username.length > 20) {
+                        this.usernameError = 'El nombre de usuario no puede exceder 20 caracteres';
+                        this.usernameValid = false;
+                        return;
+                    }
+
+                    // Validar solo letras, números, guiones y guiones bajos
+                    const usernameRegex = /^[a-zA-Z0-9_-]+$/;
+                    if (!usernameRegex.test(username)) {
+                        this.usernameError = 'Solo se permiten letras, números, guiones y guiones bajos';
+                        this.usernameValid = false;
+                        return;
+                    }
+
+                    this.usernameError = '';
+                    this.usernameValid = true;
+                },
+
+                validateEmail() {
+                    const email = this.formData.email.trim();
+                    
+                    if (email.length === 0) {
+                        this.emailError = '';
+                        this.emailValid = false;
+                        return;
+                    }
+
+                    // Regex para validar email
+                    const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                    if (!emailRegex.test(email)) {
+                        this.emailError = 'Por favor ingresa un email válido';
+                        this.emailValid = false;
+                        return;
+                    }
+
+                    this.emailError = '';
+                    this.emailValid = true;
+                },
+
+                validatePassword() {
+                    const password = this.formData.password;
+
+                    // Verificar longitud
+                    this.passwordChecks.length = password.length >= 8;
+
+                    // Verificar mayúscula: al menos una letra mayúscula
+                    this.passwordChecks.uppercase = /[A-Z]/.test(password);
+
+                    // Verificar número: al menos un dígito
+                    this.passwordChecks.number = /[0-9]/.test(password);
+
+                    // Password es válido si cumple todos los requisitos
+                    this.passwordValid = this.passwordChecks.length && 
+                                        this.passwordChecks.uppercase && 
+                                        this.passwordChecks.number;
+
+                    this.passwordError = !this.passwordValid && password.length > 0 
+                        ? 'La contraseña no cumple todos los requisitos' 
+                        : '';
+
+                    // Re-validar confirmación de password si ya se ingresó
+                    if (this.formData.confirmPassword) {
+                        this.validateConfirmPassword();
+                    }
+                },
+
+                validateConfirmPassword() {
+                    const confirmPassword = this.formData.confirmPassword;
+
+                    if (confirmPassword.length === 0) {
+                        this.confirmPasswordError = '';
+                        this.confirmPasswordValid = false;
+                        return;
+                    }
+
+                    if (confirmPassword !== this.formData.password) {
+                        this.confirmPasswordError = 'Las contraseñas no coinciden';
+                        this.confirmPasswordValid = false;
+                        return;
+                    }
+
+                    this.confirmPasswordError = '';
+                    this.confirmPasswordValid = true;
+                },
+
+                validateCaptcha() {
+                    const input = this.formData.captchaInput;
+
+                    if (input.length === 0) {
+                        this.captchaError = '';
+                        this.captchaValid = false;
+                        return;
+                    }
+
+                    if (input === this.captchaValue) {
+                        this.captchaError = '';
+                        this.captchaValid = true;
+                    } else {
+                        this.captchaError = 'El código no coincide';
+                        this.captchaValid = false;
+                    }
+                },
+
+                async handleSubmit() {
+                    if (!this.isFormValid) {
+                        return;
+                    }
+
+                    this.isSubmitting = true;
+                    this.alertMessage = '';
+
+                    try {
+                        const response = await fetch('http://localhost:3000/api/register', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                username: this.formData.username,
+                                email: this.formData.email,
+                                password: this.formData.password,
+                                confirmPassword: this.formData.confirmPassword,
+                                captcha: this.formData.captchaInput
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            this.alertType = 'success';
+                            this.alertMessage = '¡Registro exitoso! Bienvenido ' + this.formData.username;
+                            
+                            // Limpiar formulario
+                            this.formData = {
+                                username: '',
+                                email: '',
+                                password: '',
+                                confirmPassword: '',
+                                captchaInput: ''
+                            };
+                            this.resetValidations();
+                            this.generateCaptcha();
+                        } else {
+                            this.alertType = 'error';
+                            this.alertMessage = data.message || 'Error al registrar usuario';
+                            this.generateCaptcha(); // Regenerar captcha en caso de error
+                        }
+                    } catch (error) {
+                        this.alertType = 'error';
+                        this.alertMessage = 'Error de conexión con el servidor';
+                        console.error('Error:', error);
+                    } finally {
+                        this.isSubmitting = false;
+                    }
+                },
+
+                resetValidations() {
+                    this.usernameValid = false;
+                    this.usernameError = '';
+                    this.emailValid = false;
+                    this.emailError = '';
+                    this.passwordValid = false;
+                    this.passwordError = '';
+                    this.confirmPasswordValid = false;
+                    this.confirmPasswordError = '';
+                    this.captchaValid = false;
+                    this.captchaError = '';
+                    this.passwordChecks = {
+                        length: false,
+                        uppercase: false,
+                        number: false
+                    };
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
